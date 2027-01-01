@@ -1,0 +1,24 @@
+# Shared GPU serving service template extended by each engine in engines/<engine>/docker-compose.yml.
+
+services:
+  gpu-engine:
+    ipc: host
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "command -v curl >/dev/null && curl -fsS http://127.0.0.1:8000/v1/models >/dev/null || python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/models')\"",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
