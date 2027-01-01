@@ -1,0 +1,33 @@
+{
+  "run": {
+    "engine": "vllm",
+    "base_url": "http://127.0.0.1:8000",
+    "endpoint": "/v1/completions",
+    "model": "Qwen/Qwen2.5-3B",
+    "quantization": "none",
+    "timeout_s": 120
+  },
+  "decode": {
+    "temperature": 0.0,
+    "max_tokens": 128,
+    "stream": true,
+    "warmup_requests": 2
+  },
+  "scenarios": [
+    {
+      "name": "single_baseline",
+      "concurrency": 1,
+      "requests": 5,
+      "prompt": "Pareto analysis is a formal technique useful where many possible courses of action are competing for attention. In essence,"
+    }
+  ],
+  "metrics": [
+    "ttft_ms",
+    "tpot_ms",
+    "e2e_ms",
+    "output_tok_s",
+    "req_s",
+    "vram_mib",
+    "error_rate"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "timestamp_utc": "2027-01-01T09:54:47.709669+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.12.121+deb13-amd64-x86_64-with-glibc2.41",
+    "served_models": [
+      "Qwen/Qwen2.5-3B"
+    ]
+  },
+  "config": {
+    "run": {
+      "engine": "vllm",
+      "base_url": "http://127.0.0.1:8000",
+      "endpoint": "/v1/completions",
+      "model": "Qwen/Qwen2.5-3B",
+      "quantization": "none",
+      "timeout_s": 120
+    },
+    "decode": {
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "stream": true,
+      "warmup_requests": 2
+    },
+    "scenarios": [
+      {
+        "name": "single_baseline",
+        "concurrency": 1,
+        "requests": 5,
+        "prompt": "Pareto analysis is a formal technique useful where many possible courses of action are competing for attention. In essence,"
+      }
+    ],
+    "metrics": [
+      "ttft_ms",
+      "tpot_ms",
+      "e2e_ms",
+      "output_tok_s",
+      "req_s",
+      "vram_mib",
+      "error_rate"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "single_baseline",
+      "concurrency": 1,
+      "requests": 5,
+      "ok_requests": 5,
+      "wall_s": 13.033,
+      "total_prompt_tokens": 115,
+      "total_completion_tokens": 640,
+      "metrics": {
+        "ttft_ms": {
+          "p50": 29.04,
+          "p95": 29.35,
+          "p99": 29.4,
+          "mean": 28.76
+        },
+        "tpot_ms": {
+          "p50": 20.3,
+          "p95": 20.4,
+          "p99": 20.42,
+          "mean": 20.29
+        },
+        "e2e_ms": {
+          "p50": 2608.06,
+          "p95": 2618.95,
+          "p99": 2621.08,
+          "mean": 2606.24
+        },
+        "output_tok_s": 49.11,
+        "req_s": 0.384,
+        "vram_mib": {
+          "idle_mib": 10311,
+          "peak_mib": 10311
+        },
+        "error_rate": 0.0
+      },
+      "errors": []
+    }
+  ]
+}
