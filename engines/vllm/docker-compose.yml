@@ -1,0 +1,24 @@
+services:
+  vllm:
+    extends:
+      file: ../base.yml
+      service: gpu-engine
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:latest}
+    container_name: llm-lab-vllm
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - ${HF_CACHE_DIR:-~/.cache/huggingface}:/root/.cache/huggingface
+    command:
+      - --model
+      - ${HF_MODEL:-Qwen/Qwen2.5-3B-Instruct}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --dtype
+      - auto
+      - --max-model-len
+      - "${MAX_MODEL_LEN:-4096}"
+      - --gpu-memory-utilization
+      - "${GPU_MEMORY_UTILIZATION:-0.85}"

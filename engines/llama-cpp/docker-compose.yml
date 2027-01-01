@@ -1,0 +1,22 @@
+services:
+  llama-cpp:
+    extends:
+      file: ../base.yml
+      service: gpu-engine
+    image: ${LLAMACPP_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-cuda}
+    container_name: llm-lab-llama-cpp
+    volumes:
+      - ${GGUF_DIR:-../../models/gguf}:/models:ro
+    command:
+      - -m
+      - /models/${GGUF_MODEL_FILE:-qwen2.5-3b-instruct-q8_0.gguf}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --ctx-size
+      - "${MAX_MODEL_LEN:-4096}"
+      - --parallel
+      - "${PARALLEL_SLOTS:-4}"
+      - --n-gpu-layers
+      - "99"
