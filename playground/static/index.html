@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Playground</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">LLM Playground</div>
+
+    <div class="status" title="Engine connection">
+      <span id="status-dot" class="dot"></span>
+      <span id="engine-url" class="mono muted">…</span>
+      <span id="model-name" class="mono">no model</span>
+      <button id="refresh-btn" type="button">Refresh</button>
+    </div>
+
+    <div class="segmented" role="group" aria-label="Endpoint mode">
+      <button id="mode-chat" type="button" class="seg active" data-mode="chat">Chat</button>
+      <button id="mode-complete" type="button" class="seg" data-mode="complete">Complete</button>
+    </div>
+
+    <button id="raw-toggle" type="button" class="raw-toggle" aria-pressed="false">Raw</button>
+  </header>
+
+  <div class="layout">
+    <main class="workspace">
+      <section id="polished-view" class="view">
+        <div id="chat-thread" class="thread">
+          <p class="placeholder">Start a conversation below.</p>
+        </div>
+        <div id="complete-output" class="complete-output" hidden>
+          <p class="placeholder">Enter a prompt below; the model's continuation appears here.</p>
+        </div>
+      </section>
+
+      <section id="raw-view" class="view raw" hidden>
+        <h3>Request</h3>
+        <pre id="raw-request" class="mono">(no request yet)</pre>
+        <h3>Response</h3>
+        <pre id="raw-response" class="mono"></pre>
+        <h3>Metadata</h3>
+        <pre id="raw-meta" class="mono"></pre>
+      </section>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <form id="composer" class="composer">
+        <textarea id="prompt" rows="3" placeholder="Type a message… (Enter to send, Shift+Enter for newline)"></textarea>
+        <div class="composer-actions">
+          <button id="clear-btn" type="button">Clear</button>
+          <button id="stop-btn" type="button" disabled>Stop</button>
+          <button id="send-btn" type="submit" class="primary">Send</button>
+        </div>
+      </form>
+
+      <footer class="telemetry mono">
+        <span>TTFT <b id="t-ttft">—</b></span>
+        <span>Speed <b id="t-speed">—</b></span>
+        <span>Tokens <b id="t-tokens">—</b></span>
+      </footer>
+    </main>
+
+    <aside class="sidebar">
+      <div class="field">
+        <label for="system-prompt">System Prompt <small class="muted">(Chat only)</small></label>
+        <textarea id="system-prompt" rows="4" placeholder="Optional. Omitted when empty."></textarea>
+      </div>
+
+      <div id="core-params"></div>
+
+      <div class="field toggle">
+        <label for="stream">Stream</label>
+        <input id="stream" type="checkbox" checked>
+      </div>
+
+      <details class="advanced">
+        <summary>Advanced</summary>
+        <div class="field">
+          <label for="seed">Seed</label>
+          <input id="seed" type="text" inputmode="numeric" placeholder="unset">
+        </div>
+        <div class="field">
+          <label for="stop">Stop Sequences</label>
+          <input id="stop" type="text" placeholder="comma-separated; \n newline, \, comma">
+        </div>
+        <div id="advanced-params"></div>
+      </details>
+
+      <button id="reset-btn" type="button" class="reset">Reset Defaults</button>
+    </aside>
+  </div>
+</body>
+</html>
