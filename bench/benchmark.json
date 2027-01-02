@@ -4,7 +4,7 @@
     "base_url": "http://127.0.0.1:8000",
     "endpoint": "/v1/completions",
     "model": "Qwen/Qwen2.5-3B",
-    "quantization": "none",
+    "quantization": "bf16",
     "timeout_s": 120
   },
   "decode": {
@@ -17,8 +17,46 @@
     {
       "name": "single_baseline",
       "concurrency": 1,
-      "requests": 5,
+      "requests": 10,
       "prompt": "Pareto analysis is a formal technique useful where many possible courses of action are competing for attention. In essence,"
+    },
+    {
+      "name": "concurrent_batch_4",
+      "concurrency": 4,
+      "requests": 12,
+      "prompts": [
+        "Continuous batching in large language model inference improves GPU utilization by",
+        "PagedAttention manages key-value cache memory in non-contiguous blocks so that",
+        "Quantization reduces the memory footprint of neural network weights by representing",
+        "Speculative decoding accelerates autoregressive token generation by using a smaller draft model to"
+      ]
+    },
+    {
+      "name": "concurrent_batch_8",
+      "concurrency": 8,
+      "requests": 16,
+      "prompts": [
+        "Continuous batching in large language model inference improves GPU utilization by",
+        "PagedAttention manages key-value cache memory in non-contiguous blocks so that",
+        "Quantization reduces the memory footprint of neural network weights by representing",
+        "Speculative decoding accelerates autoregressive token generation by using a smaller draft model to",
+        "FlashAttention optimizes scaled dot-product attention on GPUs by tiling computations in SRAM to",
+        "Tensor parallelism splits transformer layers across multiple GPUs by partitioning",
+        "Prefix caching avoids redundant prefill computation when multiple requests share",
+        "Roofline analysis distinguishes compute-bound prefill from memory-bandwidth-bound decode because"
+      ]
+    },
+    {
+      "name": "shared_prefix",
+      "concurrency": 4,
+      "requests": 12,
+      "prefix": "Modern LLM serving engines must balance latency and throughput under strict GPU memory budgets. During the prefill phase, all input prompt tokens are processed in parallel, making prefill largely compute-bound on modern accelerators. During the decode phase, tokens are generated autoregressively one at a time, loading model weights and the growing key-value (KV) cache from high-bandwidth memory on every step, making decode primarily memory-bandwidth-bound. To keep GPU compute units busy during decode, serving systems use continuous batching (also called iteration-level scheduling), dynamically inserting newly arrived requests into the active batch as soon as any running sequence finishes. Memory fragmentation in the KV cache was historically a major bottleneck because static pre-allocation reserved contiguous buffers for the maximum sequence length even when actual outputs were short. PagedAttention addresses this by dividing each sequence's KV cache into fixed-size blocks that can live anywhere in GPU memory, eliminating external fragmentation and enabling memory sharing across sequences. RadixAttention takes prefix sharing further by maintaining a radix tree of cached KV blocks across requests, allowing automatic reuse of shared system prompts, few-shot examples, and multi-turn conversation histories with minimal lookup overhead. Quantization techniques such as AWQ, GPTQ, and GGUF compress model weights to 4-bit or 8-bit formats, reducing both VRAM footprint and memory-bandwidth traffic during decode. In production deployments, engineers track Time to First Token (TTFT) for responsiveness, Time Per Output Token (TPOT) for streaming smoothness, and system-wide output tokens per second for hardware efficiency.\n\nBased on the technical overview above, answer the following question concisely:\n",
+      "suffixes": [
+        "Question: Why is the decode phase typically memory-bandwidth-bound? Answer:",
+        "Question: How does continuous batching differ from static batching? Answer:",
+        "Question: What problem does PagedAttention solve in KV cache management? Answer:",
+        "Question: How does RadixAttention enable prefix reuse across requests? Answer:"
+      ]
     }
   ],
   "metrics": [
