@@ -5,3 +5,4 @@ __pycache__/
 *.log
 results/*.tmp
 bench/results/*.tmp
+models/gguf/*.gguf

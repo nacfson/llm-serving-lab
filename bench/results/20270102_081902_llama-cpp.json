@@ -1,0 +1,231 @@
+{
+  "timestamp_utc": "2027-01-02T08:19:02.075103+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.12.121+deb13-amd64-x86_64-with-glibc2.41",
+    "served_models": [
+      "/models/qwen2.5-3b-q8_0.gguf"
+    ]
+  },
+  "config": {
+    "run": {
+      "engine": "llama-cpp",
+      "base_url": "http://127.0.0.1:8000",
+      "endpoint": "/v1/completions",
+      "model": "auto",
+      "quantization": "gguf-q8_0",
+      "timeout_s": 120
+    },
+    "decode": {
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "stream": true,
+      "warmup_requests": 2
+    },
+    "scenarios": [
+      {
+        "name": "single_baseline",
+        "concurrency": 1,
+        "requests": 10,
+        "prompt": "Pareto analysis is a formal technique useful where many possible courses of action are competing for attention. In essence,"
+      },
+      {
+        "name": "concurrent_batch_4",
+        "concurrency": 4,
+        "requests": 12,
+        "prompts": [
+          "Continuous batching in large language model inference improves GPU utilization by",
+          "PagedAttention manages key-value cache memory in non-contiguous blocks so that",
+          "Quantization reduces the memory footprint of neural network weights by representing",
+          "Speculative decoding accelerates autoregressive token generation by using a smaller draft model to"
+        ]
+      },
+      {
+        "name": "concurrent_batch_8",
+        "concurrency": 8,
+        "requests": 16,
+        "prompts": [
+          "Continuous batching in large language model inference improves GPU utilization by",
+          "PagedAttention manages key-value cache memory in non-contiguous blocks so that",
+          "Quantization reduces the memory footprint of neural network weights by representing",
+          "Speculative decoding accelerates autoregressive token generation by using a smaller draft model to",
+          "FlashAttention optimizes scaled dot-product attention on GPUs by tiling computations in SRAM to",
+          "Tensor parallelism splits transformer layers across multiple GPUs by partitioning",
+          "Prefix caching avoids redundant prefill computation when multiple requests share",
+          "Roofline analysis distinguishes compute-bound prefill from memory-bandwidth-bound decode because"
+        ]
+      },
+      {
+        "name": "shared_prefix",
+        "concurrency": 4,
+        "requests": 12,
+        "prefix": "Modern LLM serving engines must balance latency and throughput under strict GPU memory budgets. During the prefill phase, all input prompt tokens are processed in parallel, making prefill largely compute-bound on modern accelerators. During the decode phase, tokens are generated autoregressively one at a time, loading model weights and the growing key-value (KV) cache from high-bandwidth memory on every step, making decode primarily memory-bandwidth-bound. To keep GPU compute units busy during decode, serving systems use continuous batching (also called iteration-level scheduling), dynamically inserting newly arrived requests into the active batch as soon as any running sequence finishes. Memory fragmentation in the KV cache was historically a major bottleneck because static pre-allocation reserved contiguous buffers for the maximum sequence length even when actual outputs were short. PagedAttention addresses this by dividing each sequence's KV cache into fixed-size blocks that can live anywhere in GPU memory, eliminating external fragmentation and enabling memory sharing across sequences. RadixAttention takes prefix sharing further by maintaining a radix tree of cached KV blocks across requests, allowing automatic reuse of shared system prompts, few-shot examples, and multi-turn conversation histories with minimal lookup overhead. Quantization techniques such as AWQ, GPTQ, and GGUF compress model weights to 4-bit or 8-bit formats, reducing both VRAM footprint and memory-bandwidth traffic during decode. In production deployments, engineers track Time to First Token (TTFT) for responsiveness, Time Per Output Token (TPOT) for streaming smoothness, and system-wide output tokens per second for hardware efficiency.\n\nBased on the technical overview above, answer the following question concisely:\n",
+        "suffixes": [
+          "Question: Why is the decode phase typically memory-bandwidth-bound? Answer:",
+          "Question: How does continuous batching differ from static batching? Answer:",
+          "Question: What problem does PagedAttention solve in KV cache management? Answer:",
+          "Question: How does RadixAttention enable prefix reuse across requests? Answer:"
+        ]
+      }
+    ],
+    "metrics": [
+      "ttft_ms",
+      "tpot_ms",
+      "e2e_ms",
+      "output_tok_s",
+      "req_s",
+      "vram_mib",
+      "error_rate"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "single_baseline",
+      "concurrency": 1,
+      "requests": 10,
+      "ok_requests": 10,
+      "wall_s": 14.277,
+      "total_prompt_tokens": 230,
+      "total_completion_tokens": 1280,
+      "metrics": {
+        "ttft_ms": {
+          "p50": 12.11,
+          "p95": 14.07,
+          "p99": 14.31,
+          "mean": 12.58
+        },
+        "tpot_ms": {
+          "p50": 11.14,
+          "p95": 11.15,
+          "p99": 11.15,
+          "mean": 11.14
+        },
+        "e2e_ms": {
+          "p50": 1427.56,
+          "p95": 1428.49,
+          "p99": 1428.87,
+          "mean": 1427.5
+        },
+        "output_tok_s": 89.66,
+        "req_s": 0.7,
+        "vram_mib": {
+          "idle_mib": 5806,
+          "peak_mib": 5806
+        },
+        "error_rate": 0.0
+      },
+      "errors": []
+    },
+    {
+      "name": "concurrent_batch_4",
+      "concurrency": 4,
+      "requests": 12,
+      "ok_requests": 12,
+      "wall_s": 5.228,
+      "total_prompt_tokens": 165,
+      "total_completion_tokens": 1478,
+      "metrics": {
+        "ttft_ms": {
+          "p50": 63.39,
+          "p95": 112.35,
+          "p99": 112.35,
+          "mean": 66.59
+        },
+        "tpot_ms": {
+          "p50": 12.78,
+          "p95": 14.24,
+          "p99": 14.4,
+          "mean": 12.86
+        },
+        "e2e_ms": {
+          "p50": 1685.78,
+          "p95": 1864.78,
+          "p99": 1874.27,
+          "mean": 1644.77
+        },
+        "output_tok_s": 282.7,
+        "req_s": 2.295,
+        "vram_mib": {
+          "idle_mib": 5806,
+          "peak_mib": 5822
+        },
+        "error_rate": 0.0
+      },
+      "errors": []
+    },
+    {
+      "name": "concurrent_batch_8",
+      "concurrency": 8,
+      "requests": 16,
+      "ok_requests": 16,
+      "wall_s": 6.611,
+      "total_prompt_tokens": 226,
+      "total_completion_tokens": 1982,
+      "metrics": {
+        "ttft_ms": {
+          "p50": 1645.66,
+          "p95": 1732.13,
+          "p99": 1732.25,
+          "mean": 1234.81
+        },
+        "tpot_ms": {
+          "p50": 12.59,
+          "p95": 13.25,
+          "p99": 13.52,
+          "mean": 12.59
+        },
+        "e2e_ms": {
+          "p50": 3138.46,
+          "p95": 3347.14,
+          "p99": 3354.3,
+          "mean": 2786.18
+        },
+        "output_tok_s": 299.79,
+        "req_s": 2.42,
+        "vram_mib": {
+          "idle_mib": 5822,
+          "peak_mib": 5904
+        },
+        "error_rate": 0.0
+      },
+      "errors": []
+    },
+    {
+      "name": "shared_prefix",
+      "concurrency": 4,
+      "requests": 12,
+      "ok_requests": 12,
+      "wall_s": 2.028,
+      "total_prompt_tokens": 4125,
+      "total_completion_tokens": 504,
+      "metrics": {
+        "ttft_ms": {
+          "p50": 70.06,
+          "p95": 301.35,
+          "p99": 301.37,
+          "mean": 132.92
+        },
+        "tpot_ms": {
+          "p50": 12.37,
+          "p95": 13.21,
+          "p99": 13.23,
+          "mean": 12.56
+        },
+        "e2e_ms": {
+          "p50": 589.27,
+          "p95": 879.0,
+          "p99": 890.02,
+          "mean": 661.64
+        },
+        "output_tok_s": 248.5,
+        "req_s": 5.917,
+        "vram_mib": {
+          "idle_mib": 5904,
+          "peak_mib": 5910
+        },
+        "error_rate": 0.0
+      },
+      "errors": []
+    }
+  ]
+}
